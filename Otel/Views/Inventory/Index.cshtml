@@ -1,0 +1,78 @@
+﻿@using Otel.Models.ViewModel
+@model RoomInventoryFilterViewModel
+@{
+    var roomTypeList = ViewBag.RoomTypeList as SelectList;
+
+    ViewData["Title"] = "Oda Envanteri";
+}
+<style>
+    .btn-space {
+        margin-right: 5px;
+    }
+</style>
+<h2>Oda Envanteri</h2>
+
+<form method="get" class="mb-3">
+
+    <div class="row">
+        <div class="col-md-3">
+            <label>Başlangıç Tarihi</label>
+            <input type="date" name="startDate" class="form-control"
+                   value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-md-3">
+            <label>Bitiş Tarihi</label>
+            <input type="date" name="endDate" class="form-control"
+                   value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-md-3">
+            <label>Oda Tipi</label>
+            <select name="roomTypeId" class="form-control">
+                @if (roomTypeList != null)
+                {
+                    foreach (var rt in roomTypeList)
+                    {
+                        <option value="@rt.Value"
+                                selected="@(Model.RoomTypeId.HasValue && rt.Value == Model.RoomTypeId.ToString() ? "selected" : null)">
+                            @rt.Text
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-50 btn-space">Listele</button>
+            <button type="button" class="btn btn-outline-primary w-50" onclick="location.href='@Url.Action("Index", "Inventory")'">Tümü</button>
+
+        </div>
+    </div>
+
+</form>
+
+
+<table class="table table-bordered table-striped table-sm">
+    <thead>
+        <tr>
+            <th>Tarih</th>
+            <th>Oda Tipi</th>
+            <th>Toplam Oda</th>
+            <th>Dolu</th>
+            <th>Müsait</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items.OrderBy(i => i.Date).ThenBy(i => i.RoomTypeName))
+        {
+            <tr>
+                <td>@item.Date.ToShortDateString()</td>
+                <td>@item.RoomTypeName</td>
+                <td>@item.TotalRooms</td>
+                <td>@item.SoldRooms</td>
+                <td>@item.AvailableRooms</td>
+            </tr>
+        }
+    </tbody>
+</table>

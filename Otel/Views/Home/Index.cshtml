@@ -1,0 +1,205 @@
+﻿@using Otel.Data.Entities
+@using Otel.Models.ViewModel
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Kontrol Paneli";
+    var today = DateTime.Today.ToShortDateString();
+}
+
+<h2 class="mb-4">Kontrol Paneli</h2>
+
+<!-- Üstte sayısal kartlar -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-primary">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Toplam Rezervasyon</h6>
+                <h3 class="card-text">@Model.TotalBookings</h3>
+                <small class="text-muted">Aktif: @Model.ActiveBookings</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card border-success">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Bugünkü Giriş (Check-in)</h6>
+                <h3 class="card-text">@Model.TodayCheckInCount</h3>
+                <small class="text-muted">@today</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card border-warning">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Bugünkü Çıkış (Check-out)</h6>
+                <h3 class="card-text">@Model.TodayCheckOutCount</h3>
+                <small class="text-muted">@today</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card border-info">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Misafir / Oda</h6>
+                <h5 class="card-text mb-1">Misafir: @Model.TotalGuests</h5>
+                <small class="d-block text-muted">Oda Sayısı: @Model.TotalRooms</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Oda durumu özet -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                Oda Durumu (Özet)
+            </div>
+            <div class="card-body">
+                <p class="mb-1">Müsait: <strong>@Model.AvailableRooms</strong></p>
+                <p class="mb-1">Dolu (Konaklıyor): <strong>@Model.OccupiedRooms</strong></p>
+                <p class="mb-0">Temizlik Bekleyen (Dirty): <strong>@Model.DirtyRooms</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hızlı işlemler -->
+    <div class="col-md-8 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                Hızlı İşlemler
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-sm-4">
+                        <a asp-controller="Booking" asp-action="Create" class="btn btn-primary w-100">
+                            Yeni Rezervasyon
+                        </a>
+                    </div>
+                    <div class="col-sm-4">
+                        <a asp-controller="Guest" asp-action="Create" class="btn btn-outline-primary w-100">
+                            Yeni Misafir
+                        </a>
+                    </div>
+                    <div class="col-sm-4">
+                        <a asp-controller="Inventory" asp-action="Index" class="btn btn-outline-secondary w-100">
+                            Oda Envanteri
+                        </a>
+                    </div>
+                    <div class="col-sm-4">
+                        <a asp-controller="Housekeeping" asp-action="Index" class="btn btn-outline-warning w-100 mt-2">
+                            Housekeeping
+                        </a>
+                    </div>
+                    <div class="col-sm-4">
+                        <a asp-controller="Booking" asp-action="Index" class="btn btn-outline-dark w-100 mt-2">
+                            Rezervasyon Listesi
+                        </a>
+                    </div>
+                    <div class="col-sm-4">
+                        <a asp-controller="Room" asp-action="Index" class="btn btn-outline-dark w-100 mt-2">
+                            Oda Listesi
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alt kısım: Bugünkü giriş & çıkış listeleri -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                Bugün Giriş Yapacaklar (@today)
+            </div>
+            <div class="card-body p-0">
+                @if (Model.TodayArrivals != null && Model.TodayArrivals.Any())
+                {
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Oda</th>
+                                <th>Misafir(ler)</th>
+                                <th>Giriş</th>
+                                <th>Çıkış</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model.TodayArrivals)
+                            {
+                                <tr>
+                                    <td>@b.Room?.Tum</td>
+                                    <td>
+                                        @if (b.BookingGuests != null && b.BookingGuests.Any())
+                                        {
+                                            @string.Join(", ", b.BookingGuests.Select(bg => bg.Guest.Adi + " " + bg.Guest.Soyadi))
+                                        }
+                                    </td>
+                                    <td>@b.StartDate.ToShortDateString()</td>
+                                    <td>@b.EndDate.ToShortDateString()</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="p-3">
+                        Bugün için giriş bekleyen rezervasyon yok.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                Bugün Çıkış Yapacaklar (@today)
+            </div>
+            <div class="card-body p-0">
+                @if (Model.TodayDepartures != null && Model.TodayDepartures.Any())
+                {
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Oda</th>
+                                <th>Misafir(ler)</th>
+                                <th>Giriş</th>
+                                <th>Çıkış</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model.TodayDepartures)
+                            {
+                                <tr>
+                                    <td>@b.Room?.Tum</td>
+                                    <td>
+                                        @if (b.BookingGuests != null && b.BookingGuests.Any())
+                                        {
+                                            @string.Join(", ", b.BookingGuests.Select(bg => bg.Guest.Adi + " " + bg.Guest.Soyadi))
+                                        }
+                                    </td>
+                                    <td>@b.StartDate.ToShortDateString()</td>
+                                    <td>@b.EndDate.ToShortDateString()</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="p-3">
+                        Bugün için çıkış yapacak rezervasyon yok.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

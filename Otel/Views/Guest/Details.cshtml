@@ -1,0 +1,65 @@
+﻿@using Otel.Data.Entities
+@model Guest
+
+@{
+    ViewData["Title"] = "Misafir Detayı";
+}
+
+<h2>Misafir Detayı</h2>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-2">Ad</dt>
+            <dd class="col-sm-10">@Model.Adi</dd>
+
+            <dt class="col-sm-2">Soyad</dt>
+            <dd class="col-sm-10">@Model.Soyadi</dd>
+
+            <dt class="col-sm-2">TC</dt>
+            <dd class="col-sm-10">@Model.TC</dd>
+
+            <dt class="col-sm-2">Telefon</dt>
+            <dd class="col-sm-10">@Model.Telefon</dd>
+
+            <dt class="col-sm-2">Yaş</dt>
+            <dd class="col-sm-10">@Model.Age</dd>
+        </dl>
+    </div>
+</div>
+
+<h4>Bağlı Olduğu Rezervasyonlar</h4>
+
+@if (Model.BookingGuests != null && Model.BookingGuests.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Rezervasyon Id</th>
+                <th>Oda</th>
+                <th>Giriş</th>
+                <th>Çıkış</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var bg in Model.BookingGuests)
+            {
+                <tr>
+                    <td>@bg.BookingId</td>
+                    <td>@bg.Booking.Room?.Tum</td>
+                    <td>@bg.Booking.StartDate.ToShortDateString()</td>
+                    <td>@bg.Booking.EndDate.ToShortDateString()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Bu misafire bağlı rezervasyon bulunmuyor.</p>
+}
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+    <a asp-action="Index" class="btn btn-secondary">Geri</a>
+</p>

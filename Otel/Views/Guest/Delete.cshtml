@@ -1,0 +1,36 @@
+﻿@using Otel.Data.Entities
+@model Guest
+
+@{
+    ViewData["Title"] = "Misafir Sil";
+}
+
+<h2>Misafir Sil</h2>
+
+<h4>Bu misafiri silmek istediğinize emin misiniz?</h4>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-2">Ad</dt>
+            <dd class="col-sm-10">@Model.Adi</dd>
+
+            <dt class="col-sm-2">Soyad</dt>
+            <dd class="col-sm-10">@Model.Soyadi</dd>
+
+            <dt class="col-sm-2">TC</dt>
+            <dd class="col-sm-10">@Model.TC</dd>
+
+            <dt class="col-sm-2">Telefon</dt>
+            <dd class="col-sm-10">@Model.Telefon</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

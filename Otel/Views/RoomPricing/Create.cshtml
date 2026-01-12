@@ -1,0 +1,49 @@
+﻿@using Otel.Data.Entities
+@model RoomPricing
+
+@{
+    ViewData["Title"] = "Yeni Yaş Bazlı Fiyat";
+}
+
+<h2>Yeni Yaş Bazlı Fiyat</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label asp-for="RoomId" class="control-label">Oda</label>
+        <select asp-for="RoomId" class="form-control" asp-items="ViewBag.RoomList"></select>
+        <span asp-validation-for="RoomId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Title" class="control-label">Yaş Grubu (ör. Bebek, Çocuk, Yetişkin)</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Age1" class="control-label">Yaş Alt Sınırı</label>
+        <input asp-for="Age1" class="form-control" type="number" />
+        <span asp-validation-for="Age1" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Age2" class="control-label">Yaş Üst Sınırı</label>
+        <input asp-for="Age2" class="form-control" type="number" />
+        <span asp-validation-for="Age2" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Pricing" class="control-label">Fiyat (₺)</label>
+        <input asp-for="Pricing" class="form-control" type="number" step="0.01" />
+        <span asp-validation-for="Pricing" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

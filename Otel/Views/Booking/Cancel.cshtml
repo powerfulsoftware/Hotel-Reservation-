@@ -1,0 +1,36 @@
+﻿@using Otel.Data.Entities
+@model Booking
+
+@{
+    ViewData["Title"] = "Rezervasyon İptal";
+}
+
+<h2>Rezervasyon İptal</h2>
+
+<p>Bu rezervasyonu iptal etmek istediğinize emin misiniz?</p>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Oda</dt>
+            <dd class="col-sm-9">@Model.Room?.Tum</dd>
+
+            <dt class="col-sm-3">Başlangıç</dt>
+            <dd class="col-sm-9">@Model.StartDate.ToShortDateString()</dd>
+
+            <dt class="col-sm-3">Bitiş</dt>
+            <dd class="col-sm-9">@Model.EndDate.ToShortDateString()</dd>
+
+            <dt class="col-sm-3">Toplam Tutar</dt>
+            <dd class="col-sm-9">@Model.TotalPrice</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Cancel" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">Evet, İptal Et</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

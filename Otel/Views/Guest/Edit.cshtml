@@ -1,0 +1,52 @@
+﻿@using Otel.Data.Entities
+@model Guest
+
+@{
+    ViewData["Title"] = "Misafir Düzenle";
+}
+
+<h2>Misafir Düzenle</h2>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="Adi"></label>
+        <input asp-for="Adi" class="form-control" />
+        <span asp-validation-for="Adi" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Soyadi"></label>
+        <input asp-for="Soyadi" class="form-control" />
+        <span asp-validation-for="Soyadi" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="TC"></label>
+        <input asp-for="TC" class="form-control" maxlength="11" />
+        <span asp-validation-for="TC" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Telefon"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Age"></label>
+        <input asp-for="Age" class="form-control" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

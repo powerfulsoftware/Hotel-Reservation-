@@ -1,0 +1,124 @@
+﻿@using Otel.Data.Entities
+@using System.Globalization
+@model Booking
+
+@{
+    ViewData["Title"] = "Rezervasyon Düzenle";
+}
+
+<h2>Rezervasyon Düzenle</h2>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="RoomId" class="control-label">Oda</label>
+        <select asp-for="RoomId" class="form-control" asp-items="ViewBag.RoomList"></select>
+        <span asp-validation-for="RoomId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="StartDate" class="control-label">Başlangıç Tarihi</label>
+        <input asp-for="StartDate" class="form-control" type="date" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="EndDate" class="control-label">Bitiş Tarihi</label>
+        <input asp-for="EndDate" class="form-control" type="date" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+    </div>
+
+  
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+<hr />
+
+<h3>Bu Rezervasyona Kayıtlı Misafirler</h3>
+
+@if (Model.BookingGuests != null && Model.BookingGuests.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>TC</th>
+                <th>Telefon</th>
+                <th>Yaş</th>
+                <th>Gece Sayısı</th>
+                <th>Gecelik Fiyat</th>
+                <th>Kişi Tutarı</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var nights = (Model.EndDate - Model.StartDate).TotalDays;
+                if (nights < 1) { nights = 1; } // en az 1 gece
+            }
+            @foreach (var item in Model.BookingGuests)
+            {
+                // Gecelik fiyat hesaplama
+                decimal perNightPrice = 0;
+                if (nights > 0)
+                {
+                    perNightPrice = item.Price / (decimal)nights;
+                }
+
+                <tr>
+                    <td>@item.Guest.Adi @item.Guest.Soyadi</td>
+                    <td>@item.Guest.TC</td>
+                    <td>@item.Guest.Telefon</td>
+                    <td>@item.Guest.Age</td>
+                    <td>@nights</td>
+                    <td>
+                        @perNightPrice.ToString("0.##", CultureInfo.InvariantCulture)
+                    </td>
+                    <td>
+                       
+                        <input type="hidden" name="bookingGuestIds" value="@item.Id" />
+                        <input type="number"
+                               name="guestAmounts"
+                               class="form-control"
+                               step="0.01"
+                               value="@item.Price.ToString(CultureInfo.InvariantCulture)" />
+                    </td>
+
+                    <td>
+                        <form asp-action="RemoveGuest" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="bookingGuestId" value="@item.Id" />
+                            <input type="hidden" name="bookingId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Bu misafiri bu rezervasyondan silmek istediğinize emin misiniz?');">
+                                Sil
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="form-group">
+        <label>Toplam Tutar</label>
+        <input class="form-control" value="@(Model.BookingGuests.Sum(bg => bg.Price))" readonly />
+    </div>
+}
+else
+{
+    <p>Bu rezervasyona ekli misafir bulunmuyor.</p>
+}
+
+
+<a asp-controller="Booking" asp-action="AddGuest" asp-route-bookingId="@Model.Id" class="btn btn-sm btn-success">Rezervasyona Misafir Ekle</a>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

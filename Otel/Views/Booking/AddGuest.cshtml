@@ -1,0 +1,107 @@
+﻿@model GuestForBookingViewModel
+
+@{
+    ViewData["Title"] = "Rezervasyona Misafir Ekle";
+}
+
+<h2>Rezervasyona Misafir Ekle</h2>
+
+<form asp-action="AddGuest" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="BookingId" />
+    <input type="hidden" asp-for="GuestId" />
+
+    <div class="form-group">
+        <label asp-for="TC"></label>
+        <input asp-for="TC" class="form-control" id="tcInput" maxlength="11" minlength="11" pattern="\d{11}" />
+        <span asp-validation-for="TC" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Adi"></label>
+        <input asp-for="Adi" class="form-control" id="adiInput" />
+        <span asp-validation-for="Adi" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Soyadi"></label>
+        <input asp-for="Soyadi" class="form-control" id="soyadiInput" />
+        <span asp-validation-for="Soyadi" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Telefon"></label>
+        <input asp-for="Telefon" class="form-control" id="telefonInput" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Age"></label>
+        <input asp-for="Age" class="form-control" id="ageInput" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ekle</button>
+    <a asp-action="Edit" asp-controller="Booking" asp-route-id="@Model.BookingId" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tcInput = document.getElementById("tcInput");
+
+
+            const clearGuestFields = () => {
+                document.getElementById("GuestId").value = "";
+                document.getElementById("adiInput").value = "";
+                document.getElementById("soyadiInput").value = "";
+                document.getElementById("telefonInput").value = "";
+                document.getElementById("ageInput").value = "";
+            };
+
+
+
+
+
+            tcInput.addEventListener("input", function () {
+                const tc = this.value;
+
+
+                // 11 hane değilse -> tüm alanları temizle
+                if (tc.length !== 11) {
+                    clearGuestFields();
+                    return;
+                }
+
+
+                if (tc.length === 11) {
+                    // TC 11 haneye ulaştı -> AJAX ile misafir bilgisi çek
+                    fetch('@Url.Action("GetGuestByTc", "Booking")?tc=' + tc)
+                        .then(response => response.json())
+                        .then(result => {
+                            if (result.found) {
+                                document.getElementById("GuestId").value = result.data.id;
+                                document.getElementById("adiInput").value = result.data.adi;
+                                document.getElementById("soyadiInput").value = result.data.soyadi;
+                                document.getElementById("telefonInput").value = result.data.telefon ?? "";
+                                document.getElementById("ageInput").value = result.data.age;
+                            } else {
+                                // Misafir bulunamadıysa form alanlarını temizle
+                                document.getElementById("GuestId").value = "";
+                                document.getElementById("adiInput").value = "";
+                                document.getElementById("soyadiInput").value = "";
+                                document.getElementById("telefonInput").value = "";
+                                document.getElementById("ageInput").value = "";
+                            }
+                        })
+                        .catch(error => console.error("Hata:", error));
+                }
+            });
+        });
+    </script>
+}

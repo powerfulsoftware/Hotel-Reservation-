@@ -1,0 +1,27 @@
+﻿@using Otel.Data.Entities
+@model Room
+
+@{
+    ViewData["Title"] = "Oda Sil";
+}
+
+<h2>Oda Sil</h2>
+
+<h4>Bu odayı silmek istediğinizden emin misiniz?</h4>
+
+<div class="mb-3">
+    <dl class="row">
+        <dt class="col-sm-3">Oda Numarası</dt>
+        <dd class="col-sm-9">@Model.OdaNumarasi</dd>
+
+        <dt class="col-sm-3">Oda Tipi</dt>
+        <dd class="col-sm-9">@Model.RoomType?.Adi</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

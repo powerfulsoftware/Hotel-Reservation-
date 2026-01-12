@@ -1,0 +1,39 @@
+﻿@using Otel.Data.Entities
+@model IEnumerable<RoomPricing>
+
+@{
+    ViewData["Title"] = "Yaşa Göre Fiyatlar";
+}
+
+<h2>Yaşa Göre Fiyatlar</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">Yeni Fiyat Ekle</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Oda</th>
+            <th>Yaş Grubu</th>
+            <th>Yaş Aralığı</th>
+            <th>Fiyat (₺)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Room?.OdaNumarasi</td>
+                <td>@item.Title</td>
+                <td>@item.Age1 - @item.Age2</td>
+                <td>@item.Pricing.ToString("N2")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

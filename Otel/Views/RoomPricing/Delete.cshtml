@@ -1,0 +1,33 @@
+﻿@using Otel.Data.Entities
+@model RoomPricing
+
+@{
+    ViewData["Title"] = "Fiyat Bilgisini Sil";
+}
+
+<h2>Fiyat Bilgisini Sil</h2>
+
+<h4>Bu yaş grubu fiyatını silmek istediğinizden emin misiniz?</h4>
+
+<div class="mb-3">
+    <dl class="row">
+        <dt class="col-sm-3">Oda</dt>
+        <dd class="col-sm-9">@Model.Room?.OdaNumarasi</dd>
+
+        <dt class="col-sm-3">Yaş Grubu</dt>
+        <dd class="col-sm-9">@Model.Title</dd>
+
+        <dt class="col-sm-3">Yaş Aralığı</dt>
+        <dd class="col-sm-9">@Model.Age1 - @Model.Age2</dd>
+
+        <dt class="col-sm-3">Fiyat</dt>
+        <dd class="col-sm-9">@Model.Pricing.ToString("N2") ₺</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

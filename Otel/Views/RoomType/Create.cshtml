@@ -1,0 +1,27 @@
+﻿@using Otel.Data.Entities
+@model RoomType
+
+@{
+    ViewData["Title"] = "Oda Tipini Ekle";
+}
+
+<h2>Oda Tipini Ekle</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+  
+    <div class="form-group">
+        <label asp-for="Adi" class="control-label">Oda Tipi Adı</label>
+        <input asp-for="Adi" class="form-control" />
+        <span asp-validation-for="Adi" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

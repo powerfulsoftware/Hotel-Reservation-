@@ -1,0 +1,36 @@
+﻿@using Otel.Data.Entities
+@model AppRole
+
+@{
+    ViewData["Title"] = "Rol Detay";
+}
+
+<h2>Rol Detay Düzenle</h2>
+
+<form asp-action="RoleEdit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="Name" class="control-label">Rol Adı</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="NormalizedName" class="control-label">NormalizedName</label>
+        <input asp-for="NormalizedName" class="form-control" />
+        <span asp-validation-for="NormalizedName" class="text-danger"></span>
+    </div>
+
+  
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="roles" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

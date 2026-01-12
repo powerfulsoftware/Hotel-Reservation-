@@ -1,0 +1,47 @@
+﻿@using Otel.Models.ViewModel
+@model List<RoleAssignViewModel>
+
+@{
+    ViewBag.Title = "Kullanıcı Rolleri";
+}
+
+
+
+
+<h2>Kullanıcı Rolleri</h2>
+
+<form asp-action="NewUserRols" method="post">
+    <input type="hidden" name="id" value="@ViewBag.UserId" />
+
+    <table class="table">
+        <tr>
+            <th>Rol Adı</th>
+            <th>Rol var mı?</th>
+        </tr>
+
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            <tr>
+                <td>
+                    @Model[i].RoleName
+                    <input type="hidden" asp-for="@Model[i].RoleId" />
+                    <input type="hidden" asp-for="@Model[i].RoleName" />
+                </td>
+                <td>
+                    <input asp-for="@Model[i].Exists" />
+                </td>
+            </tr>
+        }
+    </table>
+
+    <div class="d-flex gap-2 mt-3">
+
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+
+        <button type="button"
+                class="btn btn-outline-success"
+                onclick="location.href='@Url.Action("UserEditRole", "Account", new { id = ViewBag.UserId })'">
+            Kullanıcı Bilgileri
+        </button>
+    </div>
+</form>

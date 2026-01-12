@@ -1,0 +1,38 @@
+﻿@using Otel.Data.Entities
+@model IEnumerable<Room>
+
+@{
+    ViewData["Title"] = "Temizlik Bekleyen Odalar";
+}
+
+<h2>Temizlik Bekleyen Odalar</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Oda</th>
+            <th>Tip</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var room in Model)
+        {
+            <tr>
+                <td>@room.OdaNumarasi</td>
+                <td>@room.RoomType?.Adi</td>
+                <td>@room.Status</td>
+                <td>
+                    <form asp-action="MarkAsClean" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@room.Id" />
+                        <button type="submit" class="btn btn-sm btn-success">
+                            Temizlendi (AVAILABLE yap)
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

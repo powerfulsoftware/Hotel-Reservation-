@@ -1,0 +1,88 @@
+﻿@using Otel.Data.Entities
+@model Guest
+
+@{
+    ViewData["Title"] = "Misafir Ekle";
+}
+
+<h2>Misafir Ekle</h2>
+
+<form asp-action="AddGuest" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label asp-for="TC"></label>
+        <input asp-for="TC" class="form-control" id="tcInput" maxlength="11" minlength="11" />
+        <span asp-validation-for="TC" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Adi"></label>
+        <input asp-for="Adi" class="form-control" id="adiInput" />
+        <span asp-validation-for="Adi" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Soyadi"></label>
+        <input asp-for="Soyadi" class="form-control" id="soyadiInput" />
+        <span asp-validation-for="Soyadi" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Telefon"></label>
+        <input asp-for="Telefon" class="form-control" id="telefonInput" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Age"></label>
+        <input asp-for="Age" class="form-control" id="ageInput" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const clearFields = () => {
+                document.getElementById("adiInput").value = "";
+                document.getElementById("soyadiInput").value = "";
+                document.getElementById("telefonInput").value = "";
+                document.getElementById("ageInput").value = "";
+            };
+
+            const tcInput = document.getElementById("tcInput");
+
+            tcInput.addEventListener("input", function () {
+                const tc = this.value;
+
+                if (tc.length !== 11) {
+                    clearFields();
+                    return;
+                }
+
+                fetch('@Url.Action("GetGuestByTc", "Guest")?tc=' + tc)
+                    .then(res => res.json())
+                    .then(result => {
+                        if (result.found) {
+                            document.getElementById("adiInput").value = result.data.adi;
+                            document.getElementById("soyadiInput").value = result.data.soyadi;
+                            document.getElementById("telefonInput").value = result.data.telefon ?? "";
+                            document.getElementById("ageInput").value = result.data.age;
+                        } else {
+                            clearFields();
+                        }
+                    })
+                    .catch(err => console.error(err));
+            });
+        });
+    </script>
+}

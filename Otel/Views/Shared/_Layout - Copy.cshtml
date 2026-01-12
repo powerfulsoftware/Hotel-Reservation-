@@ -1,0 +1,159 @@
+﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Otel.Data.Entities
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Otel</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Otel.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Otel</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div id="mainNavbar" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <!-- Sol Menü -->
+                    <ul class="navbar-nav flex-grow-1">
+
+                        <!-- Ana sayfa -->
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
+
+                        <!-- Odalar (Room, RoomType, RoomPricing) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="odalarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Odalar
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="odalarDropdown">
+                                <li><a class="dropdown-item" asp-controller="Room" asp-action="Index">Oda Listesi</a></li>
+                                <li><a class="dropdown-item" asp-controller="RoomType" asp-action="Index">Oda Tipleri</a></li>
+                                <li><a class="dropdown-item" asp-controller="RoomPricing" asp-action="Index">Oda Fiyatları</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Misafirler -->
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Guest" asp-action="Index">Misafirler</a>
+                        </li>
+
+                        <!-- Rezervasyonlar (Booking & BookingGuest) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="rezDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Rezervasyonlar
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="rezDropdown">
+                                <li><a class="dropdown-item" asp-controller="Booking" asp-action="Index">Rezervasyon Listesi</a></li>
+                                <li><a class="dropdown-item" asp-controller="Booking" asp-action="Create">Yeni Rezervasyon</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Oda Envanteri -->
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Inventory" asp-action="Index">Oda Envanteri</a>
+                        </li>
+
+                        <!-- Housekeeping -->
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Housekeeping" asp-action="Index">Housekeeping</a>
+                        </li>
+
+                        <!-- Sadece Admin/Resepsiyon -->
+                        @if (User.IsInRole("Admin") || User.IsInRole("Resepsiyon"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="yonetimDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Yönetim
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="yonetimDropdown">
+                                    <li><a class="dropdown-item" asp-controller="Guest" asp-action="Create">Yeni Misafir</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Room" asp-action="Create">Yeni Oda</a></li>
+                                    <li><a class="dropdown-item" asp-controller="RoomType" asp-action="Create">Yeni Oda Tipi</a></li>
+                                    <li><a class="dropdown-item" asp-controller="RoomPricing" asp-action="Create">Yeni Fiyat</a></li>
+                                </ul>
+                            </li>
+                        }
+
+                        <!-- Sadece Admin: kullanıcı/rol yönetimi -->
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Admin
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Users">Kullanıcılar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Roles">Roller</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Sağ Menü (Login/Logout) -->
+                    <ul class="navbar-nav">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">Merhaba, @User.Identity.Name!</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-link nav-link text-danger">Çıkış Yap</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        @* Rezervasyon işlemlerinden gelen hata/uyarı *@
+        @if (TempData["BookingError"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mt-2" role="alert">
+                @TempData["BookingError"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
+
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - Otel - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
